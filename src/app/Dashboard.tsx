@@ -1,6 +1,9 @@
 import DashboardHeader from '../components/DashboardHeader'
 import MetricCard from '../components/MetricCard'
+import CpuChart from '../components/CpuChart'
 import { useMetrics } from '../hooks/useMetrics'
+import MemoryChart from '../components/MemoryChart'
+import NetworkChart from '../components/NetworkChart'
 
 
 function Dashboard() {
@@ -67,103 +70,35 @@ function Dashboard() {
                 <h2>System performance</h2>
                 <p>Resource utilization over time</p>
               </div>
-              <span className="panel-tag">Sample Data</span>
+              <span className="panel-tag">LIVE CPU</span>
             </div>
 
-            <div className="chart-placeholder">
-              <div className="chart-y-labels">
-                <span>100%</span>
-                <span>75%</span>
-                <span>50%</span>
-                <span>25%</span>
-                <span>0%</span>
-              </div>
-
-              <div className="chart-area">
-                {[1, 2, 3, 4].map((line) => (
-                  <div className="chart-gridline" key={line} />
-                ))}
-
-                <svg
-                  className="chart-lines"
-                  viewBox="0 0 600 180"
-                  preserveAspectRatio="none"
-                  role="img"
-                  aria-label="Illustrative CPU and memory utilization trends"
-                >
-                  <polyline
-                    className="cpu-line"
-                    points="0,110 40,95 80,105 120,65 160,80 200,55 240,75 280,45 320,65 360,35 400,60 440,45 480,70 520,40 560,55 600,30"
-                  />
-                  <polyline
-                    className="memory-line"
-                    points="0,135 40,130 80,125 120,130 160,115 200,120 240,110 280,115 320,105 360,110 400,100 440,105 480,95 520,100 560,90 600,95"
-                  />
-                </svg>
-              </div>
-            </div>
-
-            <div className="chart-legend">
-              <span><i className="legend-dot cpu" /> CPU</span>
-              <span><i className="legend-dot memory" /> Memory</span>
-            </div>
+            <CpuChart metrics={metrics} />
           </article>
 
           <article className="dashboard-panel">
             <div className="panel-heading">
-              <div>
-                <h2>Resource allocation</h2>
-                <p>Current system resources</p>
-              </div>
+                <div>
+                    <h2>Memory utilization</h2>
+                    <p>Live memory usage</p>
+                </div>
+                <span className="panel-tag">LIVE MEMORY</span>
             </div>
 
-            <div className="resource-list">
-              <div className="resource-item">
-                <div className="resource-label">
-                  <span>CPU</span>
-                  <strong>
-                    {metrics ? `${metrics.cpu.usage.toFixed(1)}%` : '-'}
-                  </strong>
-                </div>
-                <div className="progress-track">
-                  <div className="progress-fill purple-fill" 
-                  style={{ width: `${metrics?.cpu.usage ?? 0}%` }} />
-                </div>
-              </div>
+            <MemoryChart metrics={metrics} />
+         </article>
 
-              <div className="resource-item">
-                <div className="resource-label">
-                  <span>Memory</span>
-                  <strong>
-                     {metrics ? `${metrics.memory.usage.toFixed(1)}%` : '—'}
-                  </strong>
+         <article className="dashboard-panel">
+            <div className="panel-heading">
+                <div>
+                <h2>Network throughput</h2>
+                <p>Live inbound and outbound traffic</p>
                 </div>
-                <div className="progress-track">
-                  <div className="progress-fill blue-fill" style={{ width: `${metrics?.memory.usage ?? 0}%` }} />
-                </div>
-              </div>
-
-              <div className="resource-item">
-                <div className="resource-label">
-                  <span>Storage</span>
-                  <strong>31.2%</strong>
-                </div>
-                <div className="progress-track">
-                  <div className="progress-fill green-fill" style={{ width: '31.2%' }} />
-                </div>
-              </div>
-
-              <div className="resource-item">
-                <div className="resource-label">
-                  <span>Network</span>
-                  <strong>56.7%</strong>
-                </div>
-                <div className="progress-track">
-                  <div className="progress-fill orange-fill" style={{ width: '56.7%' }} />
-                </div>
-              </div>
+                <span className="panel-tag">LIVE NETWORK</span>
             </div>
-          </article>
+
+            <NetworkChart metrics={metrics} />
+         </article>
         </section>
 
         <section className="dashboard-panel events-panel" id="events">

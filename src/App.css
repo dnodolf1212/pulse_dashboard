@@ -410,8 +410,7 @@
   }
 }
 
-@media (max-width: 600px) {
-  
+
 @media (max-width: 600px) {
   .dashboard-header {
     height: auto;
@@ -466,32 +465,20 @@
     gap: 12px;
     flex-direction: column;
   }
-}
 
-
-  .dashboard-main {
-    padding: 28px 18px;
+  .network-chart-container {
+    min-width: 0;
+    max-width: 100%;
   }
 
-  .page-heading {
-    align-items: flex-start;
-    flex-direction: column;
+  .network-chart-container .u-legend {
+    white-space: nowrap;
+    font-size: 10px;
   }
 
-  .metrics-grid {
-    gap: 10px;
-  }
-
-  .metric-card {
-    padding: 14px;
-  }
-
-  .metric-value {
-    font-size: 24px;
-  }
-
-  .dashboard-footer {
-    gap: 12px;
-    flex-direction: column;
+  .network-chart-container .u-legend th,
+  .network-chart-container .u-legend td {
+    white-space: nowrap;
+    padding: 2px 4px;
   }
 }
