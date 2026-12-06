@@ -10,12 +10,12 @@ import NetworkChart from '../components/NetworkChart'
 
 function Dashboard() {
 
-    const metrics = useMetrics()
+    const { metrics, isPaused, togglePause } = useMetrics()
     const [timeRange, setTimeRange] = useState<TimeRange>('15m')
 
   return (
     <div className="dashboard">
-      <DashboardHeader />
+      <DashboardHeader isPaused={isPaused} onTogglePause={togglePause} />
 
       <main className="dashboard-main" id="overview">
         <section className="page-heading">

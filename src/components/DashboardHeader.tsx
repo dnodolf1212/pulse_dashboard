@@ -1,5 +1,12 @@
+type DashboardHeaderProps = {
+  isPaused: boolean
+  onTogglePause: () => void
+}
 
-function DashboardHeader() {
+function DashboardHeader({
+  isPaused,
+  onTogglePause,
+}: DashboardHeaderProps) {
   return (
     <header className="dashboard-header">
       <div className="brand">
@@ -17,10 +24,17 @@ function DashboardHeader() {
 
       <div className="system-status">
         <span className="status-dot" />
-        All systems operational
+        {isPaused ? 'Monitoring paused' : 'All systems operational'}
       </div>
+
+      <button
+        className="monitoring-toggle"
+        onClick={onTogglePause}
+      >
+        {isPaused ? 'Resume monitoring' : 'Pause monitoring'}
+      </button>
     </header>
   )
-};
+}
 
 export default DashboardHeader
