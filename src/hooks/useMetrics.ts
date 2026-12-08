@@ -1,10 +1,13 @@
-
 import { useEffect, useState } from 'react'
 import type { SystemMetrics } from '../types/metrics'
-import { metrics$ } from '../services/metricsStream'
+import {
+  metrics$,
+  setMetricsPaused,
+} from '../services/metricsStream'
 
 export function useMetrics() {
   const [metrics, setMetrics] = useState<SystemMetrics | null>(null)
+  const [isPaused, setIsPaused] = useState(false)
 
   useEffect(() => {
     const subscription = metrics$.subscribe({
@@ -13,7 +16,7 @@ export function useMetrics() {
       },
       error: (error) => {
         console.error('Metrics stream error:', error)
-      }
+      },
     })
 
     return () => {
@@ -21,5 +24,16 @@ export function useMetrics() {
     }
   }, [])
 
-  return metrics
+  const togglePause = () => {
+    const nextPaused = !isPaused
+
+    setIsPaused(nextPaused)
+    setMetricsPaused(nextPaused)
+  }
+
+  return {
+    metrics,
+    isPaused,
+    togglePause,
+  }
 }
