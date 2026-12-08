@@ -2,16 +2,17 @@
 import { useEffect, useRef } from 'react'
 import uPlot from 'uplot'
 import 'uplot/dist/uPlot.min.css'
-import type { SystemMetrics } from '../types/metrics'
+import type { SystemMetrics, TimeRange } from '../types/metrics'
 
 interface NetworkChartProps {
   metrics: SystemMetrics | null
+  timeRange: TimeRange
 }
 
-const MAX_DATA_POINTS = 60
+const MAX_DATA_POINTS = 900
 const CHART_HEIGHT = 220
 
-function NetworkChart({ metrics }: NetworkChartProps) {
+function NetworkChart({ metrics, timeRange }: NetworkChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<uPlot | null>(null)
 
@@ -99,27 +100,49 @@ function NetworkChart({ metrics }: NetworkChartProps) {
     }
   }, [])
 
-  useEffect(() => {
-    if (!metrics || !chartRef.current) return
+ // Record each incoming network measurement once.
+useEffect(() => {
+  if (!metrics) return
 
-    timestampsRef.current.push(metrics.timestamp / 1000)
-    inboundRef.current.push(metrics.network.inbound)
-    outboundRef.current.push(metrics.network.outbound)
+  timestampsRef.current.push(metrics.timestamp / 1000)
+  inboundRef.current.push(metrics.network.inbound)
+  outboundRef.current.push(metrics.network.outbound)
 
-    if (timestampsRef.current.length > MAX_DATA_POINTS) {
-      timestampsRef.current.shift()
-      inboundRef.current.shift()
-      outboundRef.current.shift()
-    }
+  // Retain up to 15 minutes of measurements.
+  if (timestampsRef.current.length > MAX_DATA_POINTS) {
+    timestampsRef.current.shift()
+    inboundRef.current.shift()
+    outboundRef.current.shift()
+  }
+}, [metrics])
 
-    const chartData: uPlot.AlignedData = [
-      timestampsRef.current,
-      inboundRef.current,
-      outboundRef.current,
-    ]
+// Update the visible chart when metrics or time range changes.
+useEffect(() => {
+  if (!chartRef.current || timestampsRef.current.length === 0) return
 
-    chartRef.current.setData(chartData)
-  }, [metrics])
+  const rangeInSeconds = {
+    '1m': 60,
+    '5m': 300,
+    '15m': 900,
+  }[timeRange]
+
+  const latestTimestamp =
+    timestampsRef.current[timestampsRef.current.length - 1]
+
+  const cutoffTimestamp = latestTimestamp - rangeInSeconds
+
+  const startIndex = timestampsRef.current.findIndex(
+    (timestamp) => timestamp >= cutoffTimestamp
+  )
+
+  const safeStartIndex = startIndex === -1 ? 0 : startIndex
+
+  chartRef.current.setData([
+    timestampsRef.current.slice(safeStartIndex),
+    inboundRef.current.slice(safeStartIndex),
+    outboundRef.current.slice(safeStartIndex),
+  ])
+}, [metrics, timeRange])
 
   return (
     <div

@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import type { TimeRange } from '../types/metrics'
 import DashboardHeader from '../components/DashboardHeader'
 import MetricCard from '../components/MetricCard'
 import CpuChart from '../components/CpuChart'
@@ -9,6 +11,7 @@ import NetworkChart from '../components/NetworkChart'
 function Dashboard() {
 
     const metrics = useMetrics()
+    const [timeRange, setTimeRange] = useState<TimeRange>('15m')
 
   return (
     <div className="dashboard">
@@ -25,10 +28,27 @@ function Dashboard() {
           </div>
 
           <div className="time-selector">
-            <span className="selected">Last 15 minutes</span>
-            <span>Last hour</span>
-            <span>24 hours</span>
-          </div>
+            <button
+                className={timeRange === '1m' ? 'selected' : ''}
+                onClick={() => setTimeRange('1m')}
+            >
+                1m
+            </button>
+
+            <button
+                className={timeRange === '5m' ? 'selected' : ''}
+                onClick={() => setTimeRange('5m')}
+            >
+                5m
+            </button>
+
+            <button
+                className={timeRange === '15m' ? 'selected' : ''}
+                onClick={() => setTimeRange('15m')}
+            >
+                15m
+            </button>
+</div>
         </section>
 
         <section className="metrics-grid" id="metrics">
@@ -73,7 +93,7 @@ function Dashboard() {
               <span className="panel-tag">LIVE CPU</span>
             </div>
 
-            <CpuChart metrics={metrics} />
+            <CpuChart metrics={metrics} timeRange={timeRange} />
           </article>
 
           <article className="dashboard-panel">
@@ -85,7 +105,7 @@ function Dashboard() {
                 <span className="panel-tag">LIVE MEMORY</span>
             </div>
 
-            <MemoryChart metrics={metrics} />
+            <MemoryChart metrics={metrics} timeRange={timeRange} />
          </article>
 
          <article className="dashboard-panel">
@@ -97,7 +117,7 @@ function Dashboard() {
                 <span className="panel-tag">LIVE NETWORK</span>
             </div>
 
-            <NetworkChart metrics={metrics} />
+            <NetworkChart metrics={metrics} timeRange={timeRange} />
          </article>
         </section>
 

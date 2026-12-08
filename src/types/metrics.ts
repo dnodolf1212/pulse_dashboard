@@ -19,3 +19,5 @@ export interface SystemMetrics {
     memory: MemoryMetrics
     network: NetworkMetrics
 }
+
+export type TimeRange = '1m' | '5m' | '15m'

@@ -3,16 +3,17 @@ import { useEffect, useRef } from 'react'
 import uPlot from 'uplot'
 import 'uplot/dist/uPlot.min.css'
 
-import type { SystemMetrics } from '../types/metrics'
+import type { SystemMetrics, TimeRange } from '../types/metrics'
 
 interface MemoryChartProps {
   metrics: SystemMetrics | null
+  timeRange: TimeRange
 }
 
-const MAX_DATA_POINTS = 60
+const MAX_DATA_POINTS = 900
 const CHART_HEIGHT = 220
 
-function MemoryChart({ metrics }: MemoryChartProps) {
+function MemoryChart({ metrics, timeRange }: MemoryChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<uPlot | null>(null)
 
@@ -106,24 +107,47 @@ function MemoryChart({ metrics }: MemoryChartProps) {
     }
   }, [])
 
-  // Add each incoming memory measurement to the chart.
-  useEffect(() => {
-    if (!metrics || !chartRef.current) return
+  // Record each incoming memory measurement once.
+useEffect(() => {
+  if (!metrics) return
 
-    timestampsRef.current.push(metrics.timestamp / 1000)
-    memoryValuesRef.current.push(metrics.memory.usage)
+  timestampsRef.current.push(metrics.timestamp / 1000)
+  memoryValuesRef.current.push(metrics.memory.usage)
 
-    // Retain only the most recent 60 measurements.
-    if (timestampsRef.current.length > MAX_DATA_POINTS) {
-      timestampsRef.current.shift()
-      memoryValuesRef.current.shift()
-    }
+  // Retain up to 15 minutes of measurements.
+  if (timestampsRef.current.length > MAX_DATA_POINTS) {
+    timestampsRef.current.shift()
+    memoryValuesRef.current.shift()
+  }
+}, [metrics])
 
-    chartRef.current.setData([
-      timestampsRef.current,
-      memoryValuesRef.current
-    ])
-  }, [metrics])
+// Update the visible chart when metrics or time range changes.
+useEffect(() => {
+  if (!chartRef.current || timestampsRef.current.length === 0) return
+
+  const rangeInSeconds = {
+    '1m': 60,
+    '5m': 300,
+    '15m': 900,
+  }[timeRange]
+
+  const latestTimestamp =
+    timestampsRef.current[timestampsRef.current.length - 1]
+
+  const cutoffTimestamp = latestTimestamp - rangeInSeconds
+
+  const startIndex = timestampsRef.current.findIndex(
+    (timestamp) => timestamp >= cutoffTimestamp
+  )
+
+  const safeStartIndex = startIndex === -1 ? 0 : startIndex
+
+  chartRef.current.setData([
+    timestampsRef.current.slice(safeStartIndex),
+    memoryValuesRef.current.slice(safeStartIndex),
+  ])
+}, [metrics, timeRange])
+
 
   return (
     <div
